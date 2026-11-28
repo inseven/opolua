@@ -43,6 +43,14 @@ void DebugHandler(QtMsgType type, const QMessageLogContext &context, const QStri
 OplApplication::OplApplication(int &argc, char **argv)
     : QApplication(argc, argv)
 {
+    // Qt tries to take account of what languages are declared as available in the app translations when configuring the
+    // default locale. So LANG=fr_FR is by default translated to QLocale en_FR because we don't have French
+    // translations. For things like date formats in gGLOCK we'd like the locale to match the LANG setting exactly.
+    auto lang = qEnvironmentVariable("LANG");
+    if (!lang.isEmpty()) {
+        QLocale::setDefault(QLocale(lang));
+    }
+
     QCoreApplication::setOrganizationName("opolua");
     QCoreApplication::setOrganizationDomain("opolua.org");
     QCoreApplication::setApplicationName("opolua-qt");

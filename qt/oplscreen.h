@@ -25,7 +25,7 @@
 #include <QRect>
 #include <QVector>
 
-#include "opldevicetype.h"
+#include "opldefs.h"
 
 class AsyncHandle;
 class OplFontProvider;
@@ -138,6 +138,7 @@ public:
 
     struct FontMetrics {
         QString name;
+        QString encoding;
         int height;
         int maxwidth;
         int ascent;
@@ -153,6 +154,10 @@ public:
         // Note, some clock types ignore the following settings
         bool showSeconds;
         bool showDate;
+        // Following are only for type==customFormatXXX
+        QString format;
+        uint32_t font; 
+        uint32_t style;
     };
 
     struct SpriteFrame {

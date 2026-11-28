@@ -4,6 +4,7 @@
 #ifndef SOFTWAREINDEXWIZARD_H
 #define SOFTWAREINDEXWIZARD_H
 
+#include <optional>
 #include <QDir>
 #include <QIcon>
 #include <QNetworkAccessManager>

@@ -83,6 +83,10 @@ struct BitmapFontInfo {
         guard let data = text.data(using: self.encoding) else {
             return 0
         }
+        return textWidth(data)
+    }
+
+    func textWidth(_ data: Data) -> Int {
         var w = 0
         for b in data {
             w = w + self.widths[Int(b)]

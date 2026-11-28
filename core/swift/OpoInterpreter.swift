@@ -330,7 +330,7 @@ private func graphicsop(_ L: LuaState!) -> CInt {
             break
         }
         let mode = rawInfo.mode
-        let showSeconds = (mode & 0x20) != 0
+        var showSeconds = (mode & 0x20) != 0
         let showDate = (mode & 0x10) != 0
         var offset = rawInfo.offset
         if (mode & 0x100) == 0 {
@@ -341,7 +341,13 @@ private func graphicsop(_ L: LuaState!) -> CInt {
         let device = OplCore.OplDeviceType(rawValue: UInt32(oplGetDeviceFromName(deviceName)))!
         let sysDigital = iohandler.getConfig(key: .clockFormat) == "1"
         let clockType = oplModeToClockType(mode & 0xF, device, sysDigital)
-        let clockInfo = Graphics.ClockInfo(mode: mode, type: clockType, offset: offset, position: rawInfo.position, showSeconds: showSeconds, showDate: showDate)
+        if clockType == .customFormatS3a || clockType == .customFormatS5, let format = rawInfo.format {
+            format.utf8CString.withUnsafeBufferPointer { ptr in
+                showSeconds = oplClockFormatHasSeconds(ptr.baseAddress)
+            }
+        }
+        let clockInfo = Graphics.ClockInfo(mode: mode, type: clockType, offset: offset, position: rawInfo.position,
+            showSeconds: showSeconds, showDate: showDate, format: rawInfo.format, font: rawInfo.font)
         return doGraphicsOp(L, iohandler, .clock(drawableId, clockInfo))
     case "peekline":
         if let id = L.toint(2),
