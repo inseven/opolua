@@ -262,6 +262,8 @@ class WindowServer {
             return
         }
 
+        let currentlyShowingSeconds = anyClockRequiresSeconds()
+
         if let clockInfo = info {
             if view.clockView == nil {
                 let v = ClockView(clockInfo: clockInfo)
@@ -276,10 +278,24 @@ class WindowServer {
             }
         }
         view.clockView?.clockChanged()
+        let nowNeedingSeconds = anyClockRequiresSeconds()
+        if currentlyShowingSeconds != nowNeedingSeconds && clockTimer != nil {
+            clockTimer?.invalidate()
+            clockTimer = nil
+        }
+
         if clockTimer == nil {
-            let d = Calendar.current.nextDate(after: Date(), matching: DateComponents(second: 0), matchingPolicy: .nextTimePreservingSmallerComponents)!
+            let d: Date
+            let interval: TimeInterval
+            if nowNeedingSeconds {
+                d = Calendar.current.nextDate(after: Date(), matching: DateComponents(nanosecond: 0), matchingPolicy: .nextTimePreservingSmallerComponents)!
+                interval = 1
+            } else {
+                d = Calendar.current.nextDate(after: Date(), matching: DateComponents(second: 0), matchingPolicy: .nextTimePreservingSmallerComponents)!
+                interval = 60
+            }
             let timer = Timer(fireAt: d,
-                              interval: 60,
+                              interval: interval,
                               target: self,
                               selector: #selector(clocksChanged),
                               userInfo: nil,
@@ -410,6 +426,17 @@ class WindowServer {
         shutdown()
     }
 
+    func anyClockRequiresSeconds() -> Bool {
+        for (_, window) in windows {
+            if let clockView = window.clockView {
+                if clockView.clockInfo.showSeconds {
+                    return true
+                }
+            }
+        }
+        return false
+    }
+
     @objc func clocksChanged() {
         let isDigital = delegate!.windowServerClockIsDigital(self)
         for (_, window) in windows {
@@ -424,9 +451,11 @@ class WindowServer {
                         offset: info.offset,
                         position: info.position,
                         showSeconds: info.showSeconds,
-                        showDate: info.showDate)
+                        showDate: info.showDate,
+                        format: info.format,
+                        font: info.font)
                 } else {
-                    clockView.setNeedsDisplay()
+                    clockView.updateClock()
                 }
             }
         }

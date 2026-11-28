@@ -1,0 +1,12 @@
+PROC main:
+    gCREATE(0, 0, gWIDTH, 20, 1)
+    gCLOCK ON, 11, 0, "%1/%2/%3 %J:%T:%S%*B"
+
+    gCREATE(0, 20, gWIDTH, 20, 1)
+    gCLOCK ON, 11, 0, "%F%E %*D%X %N %Y"
+
+    gCREATE(0, 40, gWIDTH, 20, 1)
+    gCLOCK ON, 11, 0, "%3-%2-%1 %H:%T:%S"
+
+    GET
+ENDP

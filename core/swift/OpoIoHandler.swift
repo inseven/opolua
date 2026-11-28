@@ -339,6 +339,8 @@ public struct Graphics {
         public let mode: CInt
         public let offset: Int
         public let position: Point
+        public let format: String?
+        public let font: UInt32?
     }
 
     public struct ClockInfo {
@@ -348,14 +350,19 @@ public struct Graphics {
         public let position: Point
         public let showSeconds: Bool
         public let showDate: Bool
+        public let format: String?
+        public let font: UInt32?
 
-        public init(mode: CInt, type: ClockType, offset: Int, position: Point, showSeconds: Bool, showDate: Bool) {
+        public init(mode: CInt, type: ClockType, offset: Int, position: Point, showSeconds: Bool, showDate: Bool,
+            format: String?, font: UInt32?) {
             self.mode = mode
             self.type = type
             self.offset = offset
             self.position = position
             self.showSeconds = showSeconds
             self.showDate = showDate
+            self.format = format
+            self.font = font
         }
     }
 

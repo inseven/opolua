@@ -560,7 +560,7 @@ void MainWindow::updateManifest()
     // Mac is the only OS with bundle support
     QFile launcherFile(QFileInfo(inf.dir(), "launch.oplsys").filePath());
     if (!launcherFile.exists()) {
-        launcherFile.open(QFile::WriteOnly);
+        (void)launcherFile.open(QFile::WriteOnly);
         launcherFile.close();
     }
 #endif

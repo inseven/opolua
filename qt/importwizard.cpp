@@ -70,7 +70,7 @@ void ImportWizard::doInstall()
 #if !defined(Q_OS_MACOS)
         // Mac is the only OS with bundle support
         QFile launcherFile(QDir(installPath).filePath("launch.oplsys"));
-        launcherFile.open(QFile::WriteOnly);
+        (void)launcherFile.open(QFile::WriteOnly);
         launcherFile.close();
 #endif
 

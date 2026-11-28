@@ -103,10 +103,15 @@ class ClockView: ViewBase {
         case .digitalFontShadowed:
             // mInfo.showSeconds = false; // This clock never shows seconds
             size = .init(width: 51, height: 51) // Same as analogMediumS5
+        case .customFormatS3a, .customFormatS5:
+            if let fontId = clockInfo.font {
+                timeFont = BitmapFontInfo(uid: fontId)
+            }
+            break
         }
 
         self.frame = CGRect(origin: clockInfo.position.cgPoint(), size: size.cgSize())
-        setNeedsDisplay()
+        updateClock()
     }
     
     private var analogClockImage: CommonImage?
@@ -115,6 +120,7 @@ class ClockView: ViewBase {
     private var dateFont: BitmapFontInfo?
     private var hourHandLen: Double
     private var minuteHandLen: Double
+    private var formattedTime: String?
 
     init(clockInfo: Graphics.ClockInfo) {
         self.analogClockImage = nil
@@ -139,7 +145,57 @@ class ClockView: ViewBase {
         fatalError("init(coder:) has not been implemented")
     }
 
-#if canImport(UIKit) // TODO AppKit version
+    func updateClock() {
+        if clockInfo.type == .customFormatS3a || clockInfo.type == .customFormatS5 {
+            guard let fmt = clockInfo.format, let timeFont else {
+                return
+            }
+            var tt = time_t()
+            var t = tm()
+            time(&tt)
+            localtime_r(&tt, &t)
+            let timeSep = ":".utf8CString
+            let dateSep = "/".utf8CString
+            let df = DateFormatter()
+            df.timeStyle = .medium
+            df.dateStyle = .none
+            let system24hour = !df.dateFormat.contains("a")
+            let amText = df.amSymbol.utf8CString
+            let pmText = df.pmSymbol.utf8CString
+            var text = Data(count: 256)
+            formattedTime = nil
+            // This is just stupid
+            timeSep.withUnsafeBufferPointer { ts in
+                dateSep.withUnsafeBufferPointer { ds in
+                    amText.withUnsafeBufferPointer { am in
+                        pmText.withUnsafeBufferPointer { pm in
+                            var settings = OplClockFormatSettings(type: clockInfo.type, dateFormat: .EuropeanFormat,
+                                timeSeparator: ts.baseAddress, dateSeparator: ds.baseAddress, amText: am.baseAddress,
+                                pmText: pm.baseAddress, system24hour: system24hour ? 1 : 0)
+                            text.withUnsafeMutableBytes { textRawPtr in
+                                let textPtr = textRawPtr.assumingMemoryBound(to: CChar.self)
+                                return fmt.utf8CString.withUnsafeBufferPointer { fmtPtr in
+                                    let ok = oplFormatClock(textPtr.baseAddress, CInt(textPtr.count), fmtPtr.baseAddress,
+                                        &t, &settings)
+                                    if ok {
+                                        formattedTime = String(validatingCString: textPtr.baseAddress!)
+                                    }
+                                }
+                            }
+
+                        }
+                    }
+                }
+            }
+            if let formattedTime {
+                let w = timeFont.textWidth(formattedTime)
+                size = .init(width: w, height: timeFont.charh)
+            }
+        }
+        setNeedsDisplay()
+    }
+
+#if canImport(UIKit)
     override func draw(_ rect: CGRect) {
         guard let context = UIGraphicsGetCurrentContext() else {
             return
@@ -224,6 +280,10 @@ class ClockView: ViewBase {
             context.setLineWidth(7)
             context.setLineCap(.round)
             drawHands(context: context, hAngle: hAngle, mAngle: mAngle)
+        case .customFormatS3a, .customFormatS5:
+            if let formattedTime, let timeFont {
+                drawText(formattedTime, context: context, font: timeFont, x: 0, y: 0)
+            }
         }
     }
 
