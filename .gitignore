@@ -2,6 +2,7 @@
 .jekyll-cache
 .swiftpm
 /_site
+/docs/current.json
 /docs/docs/cli/*/_help.txt
 /docs/releases
 /docs/vendor
