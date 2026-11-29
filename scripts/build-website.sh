@@ -47,6 +47,13 @@ cd "$ROOT_DIRECTORY"
 VERSION_NUMBER=${VERSION_NUMBER:-0.0.1}
 BUILD_NUMBER=${BUILD_NUMBER:-0}
 
+# Create a JSON file pointing to the latest download.
+echo """{
+    \"version\": \"$VERSION_NUMBER\",
+    \"url\": \"https://opolua.org/docs/getting-started/install/\"
+}
+""" > "$WEBSITE_DIRECTORY/current.json"
+
 # Install the Jekyll dependencies.
 cd "$WEBSITE_DIRECTORY"
 bundle install
