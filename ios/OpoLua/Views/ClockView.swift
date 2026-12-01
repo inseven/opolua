@@ -27,6 +27,30 @@ import UIKit
 import OpoLuaCore
 import OplCore
 
+fileprivate func textWidth(_ text: String, font: BitmapFontInfo, style: Graphics.Style = .init()) -> Int {
+    guard let data = text.data(using: font.encoding) else {
+        return 0
+    }
+    let bold = style.contains(.styleBold)
+    var w = 0
+    for b in data {
+        let charw = font.widths[Int(b)]
+        w = w + charw
+        if bold && charw > 0 {
+            w = w + 1
+        }
+    }
+    return w
+}
+
+fileprivate func textHeight(font: BitmapFontInfo, style: Graphics.Style) -> Int {
+    var height = font.charh
+    if style.contains(.styleDoubleHeight) {
+        height = height * 2
+    }
+    return height
+}
+
 class ClockView: ViewBase {
     var clockInfo: Graphics.ClockInfo {
         didSet {
@@ -63,9 +87,9 @@ class ClockView: ViewBase {
         case .invalidClock:
             break
         case .digitalSmall:
-            var w = timeFont!.textWidth("10:00")
+            var w = textWidth("10:00", font: timeFont!)
             if clockInfo.showSeconds {
-                w += timeFont!.textWidth(":00")
+                w += textWidth(":00", font: timeFont!)
             }
             size = .init(width: w, height: timeFont!.charh)
         case .analogSmall:
@@ -74,7 +98,7 @@ class ClockView: ViewBase {
             }
         case .digitalMedium:
             // clockInfo.showSeconds = false // This clock never shows seconds
-            let w = timeFont!.textWidth("Mon 30")
+            let w = textWidth("Mon 30", font: timeFont!)
             size = .init(width: w, height: timeFont!.charh * 2)
             if clockInfo.showDate {
                 size.height += 1 + dateFont!.charh
@@ -188,8 +212,9 @@ class ClockView: ViewBase {
                 }
             }
             if let formattedTime {
-                let w = timeFont.textWidth(formattedTime)
-                size = .init(width: w, height: timeFont.charh)
+                let w = textWidth(formattedTime, font: timeFont, style: clockInfo.style)
+                let h = textHeight(font: timeFont, style: clockInfo.style)
+                size = .init(width: w, height: h)
             }
         }
         setNeedsDisplay()
@@ -213,7 +238,7 @@ class ClockView: ViewBase {
         let timeStr = String(format: "%d:%02d", displayHours, minutes)
         var leadingSpace = 0
         if displayHours < 10, let timeFont {
-            leadingSpace = timeFont.textWidth("1")
+            leadingSpace = textWidth("1", font: timeFont)
         }
         let df = DateFormatter()
         df.dateFormat = "EEE d"
@@ -243,7 +268,7 @@ class ClockView: ViewBase {
                 drawCenteredText(dateStr, context: context, font: dateFont!, y: size.height - dateFont!.charh)
             }
         case .digitalMedium:
-            drawText(timeStr, context: context, font: timeFont!, x: leadingSpace, y: 0, scale: 2)
+            drawText(timeStr, context: context, font: timeFont!, x: leadingSpace, y: 0, style: .init([.styleDoubleHeight]))
             if clockInfo.showDate {
                 drawCenteredText(dateStr, context: context, font: dateFont!, y: size.height - dateFont!.charh)
             }
@@ -267,7 +292,7 @@ class ClockView: ViewBase {
             drawCenteredText(timeStr, context: context, font:timeFont!, y: 4)
             drawCenteredText(dateStr, context: context, font:dateFont!, y: 45)
         case .digitalFontShadowed:
-            let textw = timeFont!.textWidth(timeStr) + 2
+            let textw = textWidth(timeStr, font: timeFont!) + 2
             let x = (Int(size.width) - textw) / 2
             let y = 8
             context.setFillColor(Graphics.Color.gray.cgColor())
@@ -282,21 +307,33 @@ class ClockView: ViewBase {
             drawHands(context: context, hAngle: hAngle, mAngle: mAngle)
         case .customFormatS3a, .customFormatS5:
             if let formattedTime, let timeFont {
-                drawText(formattedTime, context: context, font: timeFont, x: 0, y: 0)
+                drawText(formattedTime, context: context, font: timeFont, x: 0, y: 0, style: clockInfo.style)
             }
         }
     }
 
     func drawCenteredText(_ text: String, context: CGContext, font: BitmapFontInfo, y: Int) {
-        let w = font.textWidth(text)
+        let w = textWidth(text, font: font)
         let x = (self.size.width - w) / 2
         drawText(text, context: context, font: font, x: x, y: y)
     }
 
-    func drawText(_ text: String, context: CGContext, font: BitmapFontInfo, x: Int, y: Int, scale: CGFloat = 1) {
+    func drawText(_ text: String, context: CGContext, font: BitmapFontInfo, x: Int, y: Int, style: Graphics.Style = .init()) {
         context.saveGState()
+        let scale = style.contains(.styleDoubleHeight) ? 2.0 : 1.0
+        let bold = style.contains(.styleBold)
+        let inverse = style.contains(.styleInverse)
         context.scaleBy(x: 1.0, y: -1.0 * scale)
         context.translateBy(x: 0, y: -self.bounds.height)
+        if inverse {
+            let textRect = CGRect(
+                x: x,
+                y: size.height - font.charh - y,
+                width: textWidth(text, font: font, style: style),
+                height: textHeight(font: font, style: style))
+            context.fill(textRect)
+            context.setFillColor(UIColor.white.cgColor)
+        }
         let renderer = BitmapFontCache.shared.getRenderer(font: font)
         var x = x
         for ch in text {
@@ -305,6 +342,14 @@ class ClockView: ViewBase {
                 let rect = CGRect(x: x, y: size.height - font.charh - y, width: img.width, height: img.height)
                 context.clip(to: rect, mask: img)
                 context.fill(rect)
+                if bold {
+                    x = x + 1
+                    context.restoreGState()
+                    context.saveGState()
+                    let boldRect = CGRect(x: x, y: size.height - font.charh - y, width: img.width, height: img.height)
+                    context.clip(to: boldRect, mask: img)
+                    context.fill(rect)
+                }
                 x = x + img.width
             }
             context.restoreGState()

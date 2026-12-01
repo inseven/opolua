@@ -453,7 +453,8 @@ class WindowServer {
                         showSeconds: info.showSeconds,
                         showDate: info.showDate,
                         format: info.format,
-                        font: info.font)
+                        font: info.font,
+                        style: info.style)
                 } else {
                     clockView.updateClock()
                 }

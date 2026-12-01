@@ -49,13 +49,27 @@ static QRect rectForChar(char ch, const OplScreen::FontMetrics& metrics)
     }
 }
 
-static int textWidth(const QByteArray& text, const OplScreen::FontMetrics& metrics)
+static int textWidth(const QByteArray& text, const OplScreen::FontMetrics& metrics, uint32_t style = 0)
 {
     int w = 0;
     for (char ch : text) {
-        w += metrics.widths[(uint8_t)ch];
+        int charw = metrics.widths[(uint8_t)ch];
+        w += charw;
+        if (charw != 0 && (style & opl::styleBold)) {
+            // One extra pixel per non-zero-width character
+            w += 1;
+        }
     }
     return w;
+}
+
+static int textHeight(const OplScreen::FontMetrics& metrics, uint32_t style = 0)
+{
+    int h = metrics.height;
+    if (style & opl::styleDoubleHeight) {
+        h = h * 2;
+    }
+    return h;
 }
 
 ClockWidget::ClockWidget(QWidget *parent, OplFontProvider* fontProvider)
@@ -196,8 +210,9 @@ void ClockWidget::updateClock()
         auto codec = QTextCodec::codecForName(mTimeFontMetrics.encoding.toUtf8().data());
         mFormattedTime = codec->fromUnicode(formattedTimeString);
 
-        int w = textWidth(mFormattedTime, mTimeFontMetrics);
-        QSize sz(w, mTimeFontMetrics.height);
+        int w = textWidth(mFormattedTime, mTimeFontMetrics, mInfo.style);
+        int h = textHeight(mTimeFontMetrics, mInfo.style);
+        QSize sz(w, h);
         if (sz != mSize) {
             mSize = sz;
             setScale(mScale); // Recalculates size
@@ -320,7 +335,7 @@ void ClockWidget::paintEvent(QPaintEvent* /*event*/)
     }
     case customFormatS3a:
     case customFormatS5:
-        drawText(painter, 0, 0, mFormattedTime, mTimeFont, mTimeFontMetrics);
+        drawText(painter, 0, 0, mFormattedTime, mTimeFont, mTimeFontMetrics, mInfo.style);
         break;
     case invalidClock:
         break;
@@ -335,13 +350,35 @@ void ClockWidget::drawCenteredText(QPainter& painter, int y, const QByteArray& t
     drawText(painter, x, y, text, font, metrics);
 }
 
-void ClockWidget::drawText(QPainter& painter, int x, int y, const QByteArray& text, const QPixmap& font, const OplScreen::FontMetrics& metrics)
+void ClockWidget::drawText(QPainter& painter, int x, int y, const QByteArray& text, const QPixmap& font,
+    const OplScreen::FontMetrics& metrics, uint32_t style)
 {
+    bool inverse = style & opl::styleInverse;
     QBitmap mask = font.createMaskFromColor(QColorConstants::White, Qt::MaskInColor);
+    if (inverse) {
+        // Clocks are always white/black as far as I know, which simplifies the logic here
+        painter.save();
+        painter.fillRect(x, y, textWidth(text, metrics, style), textHeight(metrics, style), Qt::black);
+        painter.setPen(Qt::white);
+    }
+
     for (char ch : text) {
         QRect r = rectForChar(ch, metrics);
-        painter.drawPixmap(QPoint(x, y), mask, r);
+        QRect destRect(QPoint(x, y), r.size());
+        if (style & opl::styleDoubleHeight) {
+            destRect.setHeight(destRect.height() * 2);
+        }
+        painter.drawPixmap(destRect, mask, r);
+        if (r.width() > 0 && (style & opl::styleBold)) {
+            x += 1;
+            destRect.moveLeft(x);
+            painter.drawPixmap(destRect, mask, r);
+        }
         x += r.width();
+    }
+
+    if (inverse) {
+        painter.restore();
     }
 }
 
