@@ -174,9 +174,9 @@ class ClockView: ViewBase {
             guard let fmt = clockInfo.format, let timeFont else {
                 return
             }
-            var tt = time_t()
+            let d = Date().addingTimeInterval(TimeInterval(clockInfo.offset))
+            var tt = Int(d.timeIntervalSince1970) as time_t
             var t = tm()
-            time(&tt)
             localtime_r(&tt, &t)
             let timeSep = ":".utf8CString
             let dateSep = "/".utf8CString
