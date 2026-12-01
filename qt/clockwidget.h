@@ -44,7 +44,7 @@ protected:
     void paintEvent(QPaintEvent *event) override;
 
 private:
-    void drawText(QPainter& painter, int x, int y, const QByteArray& text, const QPixmap& font, const OplScreen::FontMetrics& metrics);
+    void drawText(QPainter& painter, int x, int y, const QByteArray& text, const QPixmap& font, const OplScreen::FontMetrics& metrics, uint32_t style = 0);
     void drawCenteredText(QPainter& painter, int y, const QByteArray& text, const QPixmap& font, const OplScreen::FontMetrics& metrics);
     void drawHands(QPainter& painter, double hAngle, double mAngle, QPen pen=QPen(), QColor shadow=Qt::transparent);
 

@@ -347,7 +347,7 @@ private func graphicsop(_ L: LuaState!) -> CInt {
             }
         }
         let clockInfo = Graphics.ClockInfo(mode: mode, type: clockType, offset: offset, position: rawInfo.position,
-            showSeconds: showSeconds, showDate: showDate, format: rawInfo.format, font: rawInfo.font)
+            showSeconds: showSeconds, showDate: showDate, format: rawInfo.format, font: rawInfo.font, style: rawInfo.style)
         return doGraphicsOp(L, iohandler, .clock(drawableId, clockInfo))
     case "peekline":
         if let id = L.toint(2),

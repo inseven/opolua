@@ -1,12 +1,50 @@
+INCLUDE "const.oph"
+
+CONST numwins% = 5
+
+DECLARE EXTERNAL
+EXTERNAL clocks:
+
 PROC main:
-    gCREATE(0, 0, gWIDTH, 20, 1)
-    gCLOCK ON, 11, 0, "%1/%2/%3 %J:%T:%S%*B"
+    GLOBAL offset&, wins%(numwins%)
+    LOCAL k%
 
-    gCREATE(0, 20, gWIDTH, 20, 1)
-    gCLOCK ON, 11, 0, "%F%E %*D%X %N %Y"
+    wins%(1) = gCREATE(0, 0, gWIDTH, 20, 1)
+    wins%(2) = gCREATE(0, 20, gWIDTH, 20, 1)
+    wins%(3) = gCREATE(0, 40, gWIDTH, 40, 1)
+    wins%(4) = gCREATE(0, 80, gWIDTH, 35, 1)
+    wins%(5) = gCREATE(0, 125, gWIDTH, 18, 1)
 
-    gCREATE(0, 40, gWIDTH, 20, 1)
-    gCLOCK ON, 11, 0, "%3-%2-%1 %H:%T:%S"
+    WHILE 1
+        clocks:
+        k% = GET
+        IF k% = %h
+            offset& = offset& + 60
+        ELSEIF k% = %H
+            offset& = offset& - 60
+        ELSEIF k% = %d
+            offset& = offset& + (60*24)
+        ELSEIF k% = %D
+            offset& = offset& - (60*24)
+        ELSEIF k% = %q
+            BREAK
+        ELSEIF k% = %r
+            offset& = 0
+        ENDIF
+    ENDWH
+ENDP
 
-    GET
+PROC clocks:
+    EXTERNAL wins%()
+    EXTERNAL offset&
+    gUSE wins%(1)
+    gCLOCK ON, 11, offset&, "%*1/%2/%3 %J:%T:%S%*B"
+    gUSE wins%(2)
+    gCLOCK ON, 11, offset&, "%3-%2-%1 %H:%T:%S"
+    gUSE wins%(3)
+    gCLOCK ON, 11, offset&, "%F%E %*D%X %N %Y (Dbl)", KFontTimesBold13&, KgStyleDoubleHeight%
+    gUSE wins%(4)
+    gCLOCK ON, 11, offset&, "%3-%2-%1 %H:%T:%S", KFontDigital35&
+    gUSE wins%(5)
+    gCLOCK ON, 11, offset&, "Inverse 18 Bold %I:%T:%S%*A", KFontCourierNormal18&, KgStyleInverse% + KgStyleBold%
 ENDP

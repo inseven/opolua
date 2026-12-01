@@ -222,36 +222,6 @@ public struct Graphics {
         public let rect: Rect
     }
 
-    enum FontFace: String, Codable {
-        case arial
-        case times
-        case courier
-        case tiny
-        case squashed
-        case digit
-        case eiksym
-    }
-
-    enum FontFlag: Int, FlagEnum {
-        // These are gSTYLE values
-        case bold = 1
-        case underlined = 2
-        case inverse = 4
-        case doubleHeight = 8
-        case mono = 16
-        case italic = 32
-        // extras we define
-        case boldHint = 64 // Indicates the font is inherently bold
-    }
-    typealias FontFlags = FlagSet<FontFlag>
-
-    public struct FontInfo: Codable {
-        let uid: UInt32
-        let face: FontFace
-        let size: Int
-        let flags: FontFlags
-    }
-
     public enum Mode: Int {
         case set = 0
         case clear = 1
@@ -341,6 +311,7 @@ public struct Graphics {
         public let position: Point
         public let format: String?
         public let font: UInt32?
+        public let style: Graphics.Style
     }
 
     public struct ClockInfo {
@@ -352,9 +323,10 @@ public struct Graphics {
         public let showDate: Bool
         public let format: String?
         public let font: UInt32?
+        public let style: Graphics.Style
 
         public init(mode: CInt, type: ClockType, offset: Int, position: Point, showSeconds: Bool, showDate: Bool,
-            format: String?, font: UInt32?) {
+            format: String?, font: UInt32?, style: Graphics.Style) {
             self.mode = mode
             self.type = type
             self.offset = offset
@@ -363,6 +335,7 @@ public struct Graphics {
             self.showDate = showDate
             self.format = format
             self.font = font
+            self.style = style
         }
     }
 
@@ -446,6 +419,10 @@ public struct Graphics {
         case badDrawable = -118
         case invalidWindow = -119
     }
+
+    public typealias StyleFlag = OplCore.GStyle
+    public typealias Style = FlagSet<StyleFlag>
+
 }
 
 extension Graphics.Bitmap.Mode {
@@ -463,6 +440,19 @@ extension Graphics.GreyMode {
     public var drawNormalPlane: Bool {
         return self == .normal || self == .bothPlanes
     }
+}
+
+extension Graphics.StyleFlag : FlagEnum {
+    // So much for reducing definition duplication, sigh
+    public static var allCases: [GStyle] = [
+        .styleNormal,
+        .styleBold,
+        .styleUnderline,
+        .styleInverse,
+        .styleDoubleHeight,
+        .styleMonoFont,
+        .styleItalic,
+    ]
 }
 
 public struct Fs {

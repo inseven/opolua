@@ -173,6 +173,16 @@ enum TEventModifiers {
     teventDoubleClick = 0x80000,
 } CLOSED_ENUM;
 
+enum GStyle {
+    styleNormal = 0,
+    styleBold = 1,
+    styleUnderline = 2,
+    styleInverse = 4,
+    styleDoubleHeight = 8,
+    styleMonoFont = 16,
+    styleItalic = 32,
+} CLOSED_ENUM;
+
 #ifdef __cplusplus
 } // end namespace opl
 #endif
