@@ -1250,7 +1250,7 @@ void Window::resizeEvent(QResizeEvent* event)
         mHighlight->resize(event->size());
     }
     if (mSpriteWidget) {
-        mSpriteWidget->resize(event->size());
+        mSpriteWidget->setSize(event->size());
     }
 }
 
@@ -1339,7 +1339,7 @@ SpriteWidget::SpriteWidget(QWidget* parent, bool hasGreyPlane)
         mGreyPixmap.reset(new QPixmap);
     }
     setAttribute(Qt::WA_TransparentForMouseEvents);
-    resize(parent->size()); // This will configure mPixmap via resizeEvent
+    setSize(parent->size());
     show();
 }
 
@@ -1383,13 +1383,13 @@ bool SpriteWidget::painting() const
     return mPainter.isActive();
 }
 
-void SpriteWidget::resizeEvent(QResizeEvent *event)
+void SpriteWidget::setSize(const QSize& size)
 {
-    QLabel::resizeEvent(event);
-    mPixmap = QPixmap(size());
+    resize(size);
+    mPixmap = QPixmap(size);
     mPixmap.fill(Qt::transparent);
     if (mGreyPixmap) {
-        mGreyPixmap.reset(new QPixmap(size()));
+        mGreyPixmap.reset(new QPixmap(size));
         mGreyPixmap->fill(Qt::transparent);
     }
     setPixmap(mPixmap);

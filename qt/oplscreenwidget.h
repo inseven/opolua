@@ -220,12 +220,10 @@ public:
     void beginPaint(int scale);
     bool painting() const;
     void endPaint();
+    void setSize(const QSize& size);
 
     QPainter& getPainter() { return mPainter; }
     QPainter* getGreyPlanePainter() { return mGreyPixmap ? &mGreyPainter : nullptr; }
-
-protected:
-    virtual void resizeEvent(QResizeEvent *event) override;
 
 private:
     QPixmap mPixmap;
