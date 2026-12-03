@@ -548,3 +548,10 @@ jobs:
         token: ${{ secrets._GITHUB_ACCESS_TOKEN }}
         repository: inseven/releases
         event-type: build
+
+    - name: Update Homebrew cask
+      uses: peter-evans/repository-dispatch@v4
+      with:
+        token: ${{ secrets._GITHUB_ACCESS_TOKEN }}
+        repository: inseven/homebrew-opolua
+        event-type: update
