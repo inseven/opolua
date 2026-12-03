@@ -11,7 +11,15 @@ Download from the App Store:
 
 # macOS
 
-Download from [GitHub](https://github.com/inseven/opolua/releases/tag/{{ site.env.VERSION_NUMBER }}).
+Install using Homebrew (auto-updating):
+
+```sh
+brew tap inseven/opolua
+brew trust inseven/opolua
+brew install opolua
+```
+
+Or download from [GitHub](https://github.com/inseven/opolua/releases/tag/{{ site.env.VERSION_NUMBER }}).
 
 # Linux
 
