@@ -7,8 +7,8 @@
       "layers" : [
         {
           "glass" : false,
-          "image-name" : "color 3.png",
-          "name" : "color 3",
+          "image-name" : "color.png",
+          "name" : "color",
           "opacity-specializations" : [
             {
               "appearance" : "tinted",
@@ -25,8 +25,8 @@
         },
         {
           "glass" : false,
-          "image-name" : "mono 4.png",
-          "name" : "mono 4",
+          "image-name" : "mono.png",
+          "name" : "mono",
           "opacity-specializations" : [
             {
               "value" : 1
