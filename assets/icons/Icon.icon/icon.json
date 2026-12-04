@@ -7,9 +7,8 @@
       "layers" : [
         {
           "glass" : false,
-          "hidden" : false,
-          "image-name" : "color.png",
-          "name" : "color",
+          "image-name" : "color 3.png",
+          "name" : "color 3",
           "opacity-specializations" : [
             {
               "appearance" : "tinted",
@@ -17,48 +16,31 @@
             }
           ],
           "position" : {
-            "scale" : 1,
+            "scale" : 0.2,
             "translation-in-points" : [
-              56,
-              96
+              0,
+              0
             ]
           }
         },
         {
-          "blend-mode-specializations" : [
-            {
-              "appearance" : "tinted",
-              "value" : "normal"
-            }
-          ],
-          "fill-specializations" : [
-            {
-              "appearance" : "tinted",
-              "value" : "automatic"
-            }
-          ],
           "glass" : false,
-          "hidden" : false,
-          "image-name" : "mono.png",
-          "name" : "mono",
+          "image-name" : "mono 4.png",
+          "name" : "mono 4",
           "opacity-specializations" : [
             {
-              "value" : 0
-            },
-            {
-              "appearance" : "dark",
-              "value" : 0
+              "value" : 1
             },
             {
               "appearance" : "tinted",
-              "value" : 1
+              "value" : 0.9
             }
           ],
           "position" : {
-            "scale" : 1,
+            "scale" : 0.2,
             "translation-in-points" : [
-              56,
-              96
+              0,
+              0
             ]
           }
         }
@@ -69,7 +51,20 @@
       },
       "translucency" : {
         "enabled" : true,
-        "value" : 0.5
+        "value" : 0.3
+      }
+    },
+    {
+      "layers" : [
+
+      ],
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.5
+      },
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.3
       }
     }
   ],
