@@ -43,6 +43,11 @@ function cleanup {
 }
 trap cleanup EXIT
 
+# Copy the iOS icon.
+rm -r "$ROOT_DIRECTORY/ios/OpoLua/Resources/Icon.icon"
+cp -R "$ICON_PATH" "$ROOT_DIRECTORY/ios/OpoLua/Resources/Icon.icon"
+
+# Create and copy the Qt icon.
 xcrun actool "$ICON_PATH" \
     --compile "$TEMPORARY_DIRECTORY" \
     --app-icon Icon \
@@ -53,6 +58,5 @@ xcrun actool "$ICON_PATH" \
     --platform macosx \
     --minimum-deployment-target 11.0 \
     --output-partial-info-plist /dev/null
-
 cp "$TEMPORARY_DIRECTORY/Assets.car" "$QT_DIRECTORY"
 cp "$TEMPORARY_DIRECTORY/Icon.icns" "$QT_DIRECTORY"
