@@ -6,26 +6,59 @@
     {
       "layers" : [
         {
-          "fill-specializations" : [
-            {
-              "value" : "none"
-            },
+          "glass" : false,
+          "hidden" : false,
+          "image-name" : "color.png",
+          "name" : "color",
+          "opacity-specializations" : [
             {
               "appearance" : "tinted",
-              "value" : {
-                "solid" : "srgb:1.00000,1.00000,1.00000,1.00000"
-              }
+              "value" : 0
             }
           ],
-          "glass" : true,
-          "hidden" : false,
-          "image-name" : "icon.png",
-          "name" : "icon",
           "position" : {
             "scale" : 1,
             "translation-in-points" : [
-              0,
-              0
+              56,
+              96
+            ]
+          }
+        },
+        {
+          "blend-mode-specializations" : [
+            {
+              "appearance" : "tinted",
+              "value" : "normal"
+            }
+          ],
+          "fill-specializations" : [
+            {
+              "appearance" : "tinted",
+              "value" : "automatic"
+            }
+          ],
+          "glass" : false,
+          "hidden" : false,
+          "image-name" : "mono.png",
+          "name" : "mono",
+          "opacity-specializations" : [
+            {
+              "value" : 0
+            },
+            {
+              "appearance" : "dark",
+              "value" : 0
+            },
+            {
+              "appearance" : "tinted",
+              "value" : 1
+            }
+          ],
+          "position" : {
+            "scale" : 1,
+            "translation-in-points" : [
+              56,
+              96
             ]
           }
         }
