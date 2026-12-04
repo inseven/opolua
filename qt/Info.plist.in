@@ -34,9 +34,9 @@
 	<key>CFBundleExecutable</key>
 	<string>OpoLua</string>
 	<key>CFBundleIconFile</key>
-	<string>AppIcon</string>
+	<string>Icon</string>
 	<key>CFBundleIconName</key>
-	<string>AppIcon</string>
+	<string>Icon</string>
 	<key>CFBundleIdentifier</key>
 	<string>org.opolua.opolua-qt</string>
 	<key>CFBundleInfoDictionaryVersion</key>

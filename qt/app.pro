@@ -43,7 +43,13 @@ macx {
     plist.output = $$OUT_PWD/Info.plist
     QMAKE_SUBSTITUTES += plist
     QMAKE_INFO_PLIST = $$OUT_PWD/Info.plist
-    ICON = AppIcon.icns
+
+    # Icon.
+    ICON = Icon.icns
+    assets.files = Assets.car
+    assets.path = Contents/Resources
+    QMAKE_BUNDLE_DATA += assets
+
 } else {
     TARGET = opolua
 }
