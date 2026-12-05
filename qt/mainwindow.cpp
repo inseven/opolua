@@ -423,8 +423,14 @@ void MainWindow::openFile(const QString& path)
     openFileEx(path, false);
 }
 
-void MainWindow::openFileEx(const QString& path, bool debugger)
+void MainWindow::openFileEx(const QString& aPath, bool debugger)
 {
+    // qDebug("MainWindow::openFileEx(%s)", qUtf8Printable(aPath));
+    QString path = aPath;
+    if (path.endsWith("/")) {
+        path.chop(1);
+    }
+
     if (getRuntime().runningLauncherCommand() == "launcher") {
         getRuntime().interruptAndRun([this, path]() {
             openFile(path);
