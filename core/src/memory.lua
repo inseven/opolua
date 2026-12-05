@@ -263,6 +263,11 @@ function Chunk:alloc(len)
     -- printf("freeCellList before: %s ", self:freeCellListStr())
     -- printf("\n")
 
+    if len == 0 then
+        -- This should result in a allocation rounded up to the word size
+        len = 1
+    end
+
     len = (len + 3) & ~3
     local freeCellPtrIdx = 0
     local idx, cellLen
@@ -393,11 +398,12 @@ end
 function Chunk:realloc(offset, sz)
     -- printf("realloc(0x%X, %d) freeCellList before: %s \n", offset, sz, self:freeCellListStr())
     if sz == 0 then
-        self:free(offset)
-        return nil
+        -- This should result in a allocation rounded up to the word size
+        sz = 1
     end
 
-    -- Alloc lens are always rounded to a word size
+    -- Alloc lens are always rounded to a word size (technically they should be 2-byte aligned on SIBO but hopefully
+    -- nothing cares to that degree)
     sz = (sz + 3) & ~3
 
     local allocLen = self:getAllocLen(offset)

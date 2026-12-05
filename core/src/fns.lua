@@ -1007,7 +1007,7 @@ EnterSend0_dump = numParams_dump
 
 function Alloc(stack, runtime) -- 0x4B
     local sz = stack:pop()
-    assert(sz > 0, "Allocation size must be positive")
+    assert(sz >= 0, "Allocation size must be positive")
     local result = runtime:realloc(0, sz)
     stack:push(result)
 end
