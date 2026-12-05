@@ -87,11 +87,11 @@ MainWindow::MainWindow(QWidget *parent)
     ui->actionSeries3c->setShortcut(QCoreApplication::translate("MainWindow", "Ctrl+U", nullptr));
 #endif
 
-    statusLabel = new QLabel(this);
-    ui->statusbar->addWidget(statusLabel);
+    mStatusLabel = new QLabel(this);
+    ui->statusbar->addWidget(mStatusLabel);
 
-    speedLabel = new QLabel(this);
-    ui->statusbar->addPermanentWidget(speedLabel);
+    mSpeedLabel = new QLabel(this);
+    ui->statusbar->addPermanentWidget(mSpeedLabel);
 
     auto runtime = ui->screen->getRuntime();
     runtime->setSpeed(OplRuntime::DefaultSpeed);
@@ -193,9 +193,10 @@ void MainWindow::forceClose()
 
 void MainWindow::startedRunning(const OplAppInfo& info)
 {
-    statusLabel->setText("Running");
+    mStatusLabel->setText("Running");
     mErrMsg = QString();
     mErrDetail = QString();
+    delete mReportButton;
     // Don't try to put path in the title bar for things running from resources
     auto path = getRuntime().getNativePath(info.deviceAppPath);
     if (path.startsWith(":")) {
@@ -215,7 +216,7 @@ void MainWindow::startedRunning(const OplAppInfo& info)
 
 void MainWindow::pauseStateChanged(bool paused)
 {
-    statusLabel->setText(paused ? "Paused" : "Running");
+    mStatusLabel->setText(paused ? "Paused" : "Running");
 }
 
 void MainWindow::setTitle(const QString& title)
@@ -259,12 +260,18 @@ void MainWindow::onDeviceTypeChanged()
 void MainWindow::runComplete(const QString& errMsg, const QString& errDetail)
 {
     if (errMsg.isEmpty()) {
-        statusLabel->setText("Completed");
+        mStatusLabel->setText("Completed");
         if (mCloseSent) {
             close();
         }
     } else {
-        statusLabel->setText(errMsg);
+        mStatusLabel->setText(errMsg);
+        mReportButton = new QPushButton("Report...", this);
+        mReportButton->setAttribute(Qt::WA_MacSmallSize);
+        // Make sure the button doesn't cause the statusbar to increase in height
+        ui->statusbar->setMaximumHeight(ui->statusbar->height());
+        connect(mReportButton, &QPushButton::clicked, this, &MainWindow::reportIssue);
+        ui->statusbar->insertWidget(1, mReportButton);
     }
     mErrMsg = errMsg;
     mErrDetail = errDetail;
@@ -665,7 +672,7 @@ void MainWindow::onSpeedChanged()
 {
     auto speed = getRuntime().getSpeed();
     ui->actionSpeed->setText(QString("Speed: %1").arg(kSpeedNames[(int)speed - 1]));
-    speedLabel->setText(QString("Speed: %1").arg((int)speed));
+    mSpeedLabel->setText(QString("Speed: %1").arg((int)speed));
 }
 
 QString MainWindow::getSourceUrlForPath(const QString& path)

@@ -25,6 +25,7 @@
 #include <QLabel>
 #include <QMainWindow>
 #include <QPointer>
+#include <QPushButton>
 #include <QScopedPointer>
 #include <QStringList>
 
@@ -101,8 +102,9 @@ private:
     Ui::MainWindow *ui;
     bool mCloseSent;
     bool mForceClosing;
-    QLabel* statusLabel;
-    QLabel* speedLabel;
+    QPointer<QLabel> mStatusLabel;
+    QPointer<QLabel> mSpeedLabel;
+    QPointer<QPushButton> mReportButton;
 
     // Manifest and app info
     Manifest mManifest;
