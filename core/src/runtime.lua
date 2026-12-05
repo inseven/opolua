@@ -1020,7 +1020,7 @@ function newRuntime(handler, translatorVersion)
     local rt = Runtime {
         opcodes = codes,
         frameBase = 0, -- Where in the chunk we start the stack frames' memory
-        chunk = Chunk { address = 0 },
+        chunk = Chunk { address = 0, shadow = {} },
         dbs = {
             open = {},
         },
@@ -1180,6 +1180,12 @@ local function run(self, stack)
             self.ip = self.frame.lastIp
             print(self:decodeNextInstruction(), fmt("stack=%d", stack.n))
             self.ip = savedIp
+        end
+        local heapErr = self:checkHeapIfConfigured()
+        if heapErr then
+            heapErr = "Heap warning: "..heapErr
+            print(heapErr)
+            self:debugEvent("heaperr", heapErr)
         end
         ops[op](stack, self)
         if op ~= "Trap" then
@@ -1943,6 +1949,15 @@ end
 function Runtime:setHeapCheck(flag)
     printf("setHeapCheck(%s)\n", flag)
     self.chunk.checkHeap = flag
+end
+
+function Runtime:checkHeapIfConfigured()
+    if self.chunk.checkHeap then
+        -- printf("Check heap at %08X\n", self.ip)
+        return self.chunk:checkShadow()
+    else
+        return nil
+    end
 end
 
 return _ENV

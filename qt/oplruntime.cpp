@@ -2214,6 +2214,10 @@ int OplRuntime::debugEvent(lua_State* L)
         // Don't break during step in when entering a Lua frame
         isLuaFrame = lua_toboolean(L, 3);
     }
+    if (ev == "heaperr") {
+        shouldBreak = true;
+        isErr = true;
+    }
 
     if ((mStepMode == SteppingOut || mStepMode == SteppingOver) && mCurrentLevel && mCurrentLevel < mSteppingLevel) {
         shouldBreak = true;
