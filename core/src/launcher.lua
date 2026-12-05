@@ -301,6 +301,7 @@ function installSis(hostPath, devicePath, sisData, hostDest, drive, preselectedL
 
     -- This is used after a device type switch, to skip re-showing the initial installation dialog.
     local function sisInstallBeginNoUi(sisFile, info)
+        sisVersion = string.format("%d.%02d", sisFile.version.major, sisFile.version.minor)
         return {
             type = "install",
             drive = "C",
