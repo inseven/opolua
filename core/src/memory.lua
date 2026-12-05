@@ -62,7 +62,7 @@ Chunk = class {
     maxIdx = 0, -- A convenience for dump() when using unsized Chunks
     size = nil, -- Must be set to use alloc
     checkHeap = false,
-    shadow = {}, -- Tracks heap metadata but is sparse (ie doesn't have actual data in, just heap cell headers)
+    shadow = nil, -- Tracks heap metadata but is sparse (ie doesn't have actual data in, just heap cell headers)
 }
 
 local function setShadowWord(chunk, idx, val)
@@ -75,10 +75,15 @@ local function getShadowWord(chunk, idx)
     if chunk.checkHeap then
         local expected = chunk.shadow[idx] or 0
         if val ~= expected then
-            error(string.format("HEAP CORRUPTION: cell index %d is %08X in heap but %08X in shadow", idx, val, expected))
+            error(fmt("HEAP CORRUPTION: cell index %d (%08X) is %08X in heap but %08X in shadow", idx,
+                idx << strideshift, val, expected))
         end
     end
     return val
+end
+
+local function clearShadowWord(chunk, idx)
+    chunk.shadow[idx] = nil
 end
 
 function Chunk:checkRange(addr)
@@ -87,6 +92,18 @@ function Chunk:checkRange(addr)
         error(fmt("Address 0x%08X out of bounds %08X-%08X", addr, self.address, max), 2)
     end
     return addr - self.address
+end
+
+function Chunk:checkShadow()
+    for idx, shadowVal in pairs(self.shadow) do
+        local actualVal = self[idx]
+        -- printf("Checking %d (%08X) = %08X\n", idx, idx << strideshift, actualVal)
+        if actualVal ~= shadowVal then
+            return fmt("Heap cell %d (%08X) is %08X in heap but %08X in shadow", idx, idx << strideshift,
+                actualVal, shadowVal)
+        end
+    end
+    return nil
 end
 
 local function word(self, idx)
@@ -303,6 +320,8 @@ function Chunk:alloc(len)
         nextFreeCellIdx = newCellIdx
     end
     setShadowWord(self, freeCellPtrIdx, nextFreeCellIdx)
+    -- Now this is no longer a free cell, the next word is no longer protected so remove from the shadow
+    clearShadowWord(self, idx + 1)
     local result = (idx + 1) << strideshift
     -- printf("--> 0x%X freeCellList after: %s\n", result, self:freeCellListStr())
     -- self:write(result, string.rep("\xAA", len))
@@ -323,11 +342,11 @@ end
 function Chunk:freeCellList()
     local result = {}
     local i = 1
-    local fc = self[0]
+    local fc = self[0] or 0
     while fc ~= 0 do
         result[i] = fc
         i = i + 1
-        fc = self[fc + 1]
+        fc = self[fc + 1] or 0
     end
     return result
 end
@@ -336,7 +355,7 @@ function Chunk:freeCellListStr()
     local list = self:freeCellList()
     local parts = {}
     for i, idx in ipairs(self:freeCellList()) do
-        parts[i] = string.format("%X+%d", idx * 4, self:getCellLen(idx))
+        parts[i] = string.format("%X+%X", idx * 4, self:getCellLen(idx))
     end
     return table.concat(parts, ",")
 end
@@ -351,7 +370,7 @@ function Chunk:getAllocLen(offset)
 end
 
 function Chunk:free(offset)
-    -- printf("free(0x%X)\n", offset)
+    -- printf("free(0x%X) len=%X\n", offset, self:getCellLen((offset >> strideshift) - 1))
     -- printf("freeCellList before: %s\n", self:freeCellListStr())
     assert(offset & 3 == 0, "Bad offset to free!")
     -- self:write(offset, string.rep("\xDD", self:getAllocLen(offset)))
@@ -383,12 +402,17 @@ function Chunk:declareFreeCell(cellIdx, cellLen)
     if nextCell > 0 and cellIdx + (cellLen >> strideshift) == nextCell then
         -- printf("Merging cell %X len %d with next %X\n", cellIdx << strideshift, cellLen, nextCell << strideshift)
         cellLen = cellLen + self:getCellLen(nextCell)
-        nextCell = getShadowWord(self, nextCell + 1)
+        local newNextCellIdx = getShadowWord(self, nextCell + 1)
+        clearShadowWord(self, nextCell)
+        clearShadowWord(self, nextCell + 1)
         setShadowWord(self, cellIdx, cellLen)
-        setShadowWord(self, cellIdx + 1, nextCell)
+        setShadowWord(self, cellIdx + 1, newNextCellIdx)
+        nextCell = newNextCellIdx
     end
     if prev > 0 and prev + (self:getCellLen(prev) >> strideshift) == cellIdx then
         -- printf("Merging cell %X with prev %X len %d\n", cellIdx << strideshift, prev << strideshift, self:getCellLen(prev))
+        clearShadowWord(self, cellIdx)
+        clearShadowWord(self, cellIdx + 1)
         setShadowWord(self, prev, self:getCellLen(prev) + cellLen) -- set prev cellLen
         setShadowWord(self, prev + 1, nextCell)
     end
