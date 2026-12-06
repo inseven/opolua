@@ -13,8 +13,11 @@
   <property name="windowTitle">
    <string>Form</string>
   </property>
-  <layout class="QVBoxLayout" name="verticalLayout">
-   <item>
+  <layout class="QGridLayout" name="gridLayout">
+   <property name="verticalSpacing">
+    <number>8</number>
+   </property>
+   <item row="0" column="0" colspan="2">
     <widget class="QTreeWidget" name="variants">
      <property name="rootIsDecorated">
       <bool>false</bool>
@@ -47,30 +50,33 @@
      </column>
     </widget>
    </item>
-   <item>
+   <item row="1" column="0">
     <widget class="QLabel" name="label">
      <property name="text">
       <string>Install location:</string>
      </property>
     </widget>
    </item>
-   <item>
-    <layout class="QHBoxLayout" name="horizontalLayout">
-     <item>
-      <widget class="QLineEdit" name="installPath">
-       <property name="placeholderText">
-        <string>Location to install to</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QPushButton" name="selectInstallPathButton">
-       <property name="text">
-        <string>Choose...</string>
-       </property>
-      </widget>
-     </item>
-    </layout>
+   <item row="2" column="0">
+    <widget class="QLineEdit" name="installPath">
+     <property name="placeholderText">
+      <string>Location to install to</string>
+     </property>
+    </widget>
+   </item>
+   <item row="2" column="1">
+    <widget class="QPushButton" name="selectInstallPathButton">
+     <property name="text">
+      <string>Choose...</string>
+     </property>
+    </widget>
+   </item>
+   <item row="3" column="0">
+    <widget class="QCheckBox" name="defaultLocationCheckbox">
+     <property name="text">
+      <string>Set as default install location</string>
+     </property>
+    </widget>
    </item>
   </layout>
  </widget>
