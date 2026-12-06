@@ -1,6 +1,9 @@
 // Copyright (C) 2021-2026 Jason Morley, Tom Sutcliffe
 // See LICENSE file for license information.
 
+#include <QFileInfo>
+#include <QSettings>
+
 #include "softwareindexwizard.h"
 #include "swiwizardinfopage.h"
 #include "ui_swiwizardinfopage.h"
@@ -63,6 +66,12 @@ void SwiWizardInfoPage::initializePage()
         mItems[&variant] = item;
     }
     ui->variants->resizeColumnToContents(0);
+
+    QSettings settings;
+    auto defaultInstallLocation = settings.value("defaultInstallLocation").toString();
+    if (!defaultInstallLocation.isEmpty()) {
+        ui->installPath->setText(QFileInfo(QDir(defaultInstallLocation), program->name() + ".oplsys").filePath());
+    }
 }
 
 bool SwiWizardInfoPage::isComplete() const
@@ -88,4 +97,16 @@ void SwiWizardInfoPage::iconUpdated(const SwiProgramVariant* variant, const QIco
     if (item) {
         item->setIcon(0, icon);
     }
+}
+
+// We're using this function just as a convenient hook to update QSettings if necessary
+bool SwiWizardInfoPage::validatePage()
+{
+    if (ui->defaultLocationCheckbox->isChecked()) {
+        QSettings settings;
+        auto parent = QFileInfo(ui->installPath->text()).dir().path();
+        settings.setValue("defaultInstallLocation", parent);
+    }
+
+    return ChoosyWizardPage::validatePage();
 }

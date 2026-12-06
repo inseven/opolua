@@ -51,9 +51,9 @@ OplApplication::OplApplication(int &argc, char **argv)
         QLocale::setDefault(QLocale(lang));
     }
 
-    QCoreApplication::setOrganizationName("opolua");
-    QCoreApplication::setOrganizationDomain("opolua.org");
-    QCoreApplication::setApplicationName("opolua-qt");
+    setOrganizationName("opolua");
+    setOrganizationDomain("opolua.org");
+    setApplicationName("opolua-qt");
     QSettings settings;
     mRecentFiles = settings.value("recentFiles").toStringList();
     connect(this, &QApplication::focusChanged, this, &OplApplication::updateWindowMenus);

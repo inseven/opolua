@@ -26,6 +26,7 @@ public:
 protected:
     bool isComplete() const override;
     void initializePage() override;
+    bool validatePage() override;
 
 private slots:
     void selectionChanged();
