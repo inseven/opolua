@@ -47,8 +47,8 @@ SoftwareIndexWizard* SwiWizardListPage::wiz()
 
 void SwiWizardListPage::initializePage()
 {
-    setTitle("Program list");
-    setSubTitle("The Software Index is an online collection of Psion software. Select a program below to install it.");
+    setTitle(tr("Program list"));
+    setSubTitle(tr("The Software Index is an online collection of Psion software. Select a program below to install it."));
 
     ui->listView->setModel(new QStandardItemModel(ui->listView));
     connect(ui->listView->selectionModel(), &QItemSelectionModel::selectionChanged, this, &SwiWizardListPage::listSelectionChanged);
@@ -120,7 +120,7 @@ void SwiWizardListPage::updateModelFromFilters()
     }
     model->setSortRole(SortRole);
     model->sort(0);
-    ui->label->setText(QString("%1 item(s) matching current filter").arg(model->rowCount()));
+    ui->label->setText(tr("%n item(s) matching current filter", "", model->rowCount()));
 }
 
 void SwiWizardListPage::listSelectionChanged()
@@ -166,7 +166,7 @@ void SwiWizardListPage::setVisible(bool visible)
     QWizardPage::setVisible(visible);
 
     if (visible) {
-        wizard()->setButtonText(QWizard::CustomButton1, "&Refresh Index");
+        wizard()->setButtonText(QWizard::CustomButton1, tr("&Refresh Index"));
         wizard()->setOption(QWizard::HaveCustomButton1, true);
         connect(wizard(), &QWizard::customButtonClicked, this, &SwiWizardListPage::refreshButtonClicked);
     } else {

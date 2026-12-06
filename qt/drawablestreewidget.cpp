@@ -26,7 +26,7 @@ void DrawablesTreeWidget::contextMenuEvent(QContextMenuEvent *event)
         // Then it's a top-level item ie a variable
         // auto frame = model()->getFrameForIndex(index);
         QMenu menu(this);
-        QAction* highlightAction = menu.addAction("Highlight");
+        QAction* highlightAction = menu.addAction(tr("Highlight"));
 
         auto action = menu.exec(event->globalPos());
 

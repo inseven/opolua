@@ -12,6 +12,8 @@
 
 class ChoosyWizardPage : public QWizardPage
 {
+    Q_OBJECT
+
 public:
     enum ChooserType {
         OplSys,

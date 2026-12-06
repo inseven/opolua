@@ -13,7 +13,7 @@ ImportWizard::ImportWizard(QWidget *parent)
 {
     setOption(QWizard::NoDefaultButton, false); // Why does mac set this
     setAttribute(Qt::WA_DeleteOnClose);
-    setWindowTitle("Import app");
+    setWindowTitle(tr("Import app"));
     addPage(new ImportWizardSelectPage());
     addPage(new ImportWizardResultsPage());
 }

@@ -44,7 +44,7 @@ void SwiWizardInfoPage::initializePage()
     const auto* program = wiz->selectedProgram();
 
     setTitle(program->name());
-    setSubTitle("Select a version to install:");
+    setSubTitle(tr("Select a version to install:"));
 
     connect(wiz, &SoftwareIndexWizard::programVariantIconUpdated, this, &SwiWizardInfoPage::iconUpdated, Qt::UniqueConnection);
     ui->variants->clear();

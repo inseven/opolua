@@ -39,10 +39,10 @@ void StackView::contextMenuEvent(QContextMenuEvent *event)
         QAction* gotoAction = nullptr;
         QAction* expandAction = nullptr;
         if (frame.has_value()) {
-            gotoAction = menu.addAction("Go to location");
-            expandAction = menu.addAction("Expand All Children");
+            gotoAction = menu.addAction(tr("Go to location"));
+            expandAction = menu.addAction(tr("Expand All Children"));
         }
-        auto collapseAction = menu.addAction("Collapse All");
+        auto collapseAction = menu.addAction(tr("Collapse All"));
 
         auto action = menu.exec(event->globalPos());
 
