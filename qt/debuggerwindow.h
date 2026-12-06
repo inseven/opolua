@@ -79,6 +79,12 @@ private:
     QString relPath(const QString& absPath) const;
     QString absPath(const QString& relPath) const;
 
+    static QString describeDrawable(const opl::Drawable& d);
+    static QString describeSprite(const opl::Sprite& s);
+    static QString describeSpriteFrame(const OplScreen::SpriteFrame& f);
+    static QString describeMask(const OplScreen::SpriteFrame& f);
+    static QTreeWidgetItem* newFrameItem(int index, bool isSibo, const OplScreen::SpriteFrame& frame);
+
 private:
     Ui::DebuggerWindow *ui;
     QLabel* mStatusLabel;

@@ -97,17 +97,17 @@ DebuggerWindow::DebuggerWindow(OplRuntime* runtime, const QVariant& config, QWid
     // Modules dock widget
 
     connect(ui->modulesView, &QTreeWidget::itemSelectionChanged, this, &DebuggerWindow::moduleSelected);
-    ui->modulesView->setHeaderLabels({"Name", "Path", "Native Path"});
+    ui->modulesView->setHeaderLabels({tr("Name"), tr("Path"), tr("Native Path")});
 
     // Drawables dock widget
 
     connect(ui->drawablesView, &QTreeWidget::itemSelectionChanged, this, &DebuggerWindow::drawableSelected);
     connect(ui->drawablesView, &DrawablesTreeWidget::highlightWindow, this, &DebuggerWindow::highlightWindow);
-    ui->drawablesView->setHeaderLabels({"Id", "Rank", "Info"});
+    ui->drawablesView->setHeaderLabels({tr("Id"), tr("Rank"), tr("Info")});
     ui->drawablesView->sortByColumn(0, Qt::AscendingOrder);
 
     // Sprites dock widget
-    ui->spritesView->setHeaderLabels({"Id", "Info"});
+    ui->spritesView->setHeaderLabels({tr("Id"), tr("Info")});
     connect(ui->spritesView, &QTreeWidget::itemSelectionChanged, this, &DebuggerWindow::spriteItemSelected);
 
     // Status bar
@@ -156,7 +156,7 @@ void DebuggerWindow::runtimeDestroyed()
     ui->heapCheckingEnabled->setEnabled(false);
     ui->actionClearAllBreakpoints->setEnabled(false);
     mPauseState = std::nullopt;
-    mStatusLabel->setText("Closed");
+    mStatusLabel->setText(tr("Closed"));
 }
 
 void DebuggerWindow::keyPressEvent(QKeyEvent *event)
@@ -170,18 +170,18 @@ void DebuggerWindow::keyPressEvent(QKeyEvent *event)
     }
 }
 
-static QString describeDrawable(const opl::Drawable& d)
+/*static*/ QString DebuggerWindow::describeDrawable(const opl::Drawable& d)
 {
     QString result;
     if (d.isWindow) {
-        result = QString("Window (%1, %2) %3x%4 %5bpp")
+        result = tr("Window (%1, %2) %3x%4 %5bpp")
             .arg(d.rect.x())
             .arg(d.rect.y())
             .arg(d.rect.width())
             .arg(d.rect.height())
             .arg(d.bitDepth);
     } else {
-        result = QString("Bitmap %1x%2 %3bpp")
+        result = tr("Bitmap %1x%2 %3bpp")
             .arg(d.rect.width())
             .arg(d.rect.height())
             .arg(d.bitDepth);
@@ -193,9 +193,9 @@ static QString describeDrawable(const opl::Drawable& d)
     return result;
 }
 
-static QString describeSprite(const opl::Sprite& s)
+/*static*/ QString DebuggerWindow::describeSprite(const opl::Sprite& s)
 {
-    QString result = QString("Window %1 (%2, %3)")
+    QString result = tr("Window %1 (%2, %3)")
         .arg(s.windowId)
         .arg(s.origin.x())
         .arg(s.origin.y());
@@ -206,20 +206,20 @@ static QString describeSprite(const opl::Sprite& s)
     return result;
 }
 
-static QString describeSpriteFrame(const OplScreen::SpriteFrame& f)
+/*static*/ QString DebuggerWindow::describeSpriteFrame(const OplScreen::SpriteFrame& f)
 {
-    QString result = QString("Offset: (%1, %2) time: %3ms")
+    QString result = tr("Offset: (%1, %2) time: %3ms")
         .arg(f.offset.x())
         .arg(f.offset.y())
         .arg(f.time / 1000);
     return result;
 }
 
-static QString describeMask(const OplScreen::SpriteFrame& f)
+/*static*/ QString DebuggerWindow::describeMask(const OplScreen::SpriteFrame& f)
 {
     auto result = QString("%1").arg(f.mask);
     if (f.invertMask) {
-        result = result + " (inverted)";
+        result = tr("%1 (inverted)").arg(result);
     }
     return result;
 }
@@ -246,26 +246,22 @@ static void updateSpriteFrameBitmap(QTreeWidgetItem* frameItem, int childIdx, in
     item->setData(1, Qt::DisplayRole, description);
 }
 
-static QTreeWidgetItem* newFrameItem(int index, bool isSibo, const OplScreen::SpriteFrame& frame)
+/*static*/ QTreeWidgetItem* DebuggerWindow::newFrameItem(int index, bool isSibo, const OplScreen::SpriteFrame& frame)
 {
-    auto frameItem = new QTreeWidgetItem({ QString("Frame %1").arg(index + 1), describeSpriteFrame(frame) });
+    auto frameItem = new QTreeWidgetItem({ tr("Frame %1").arg(index + 1), describeSpriteFrame(frame) });
     if (isSibo) {
         frameItem->addChildren({
-            newBitmapItem(frame.blackSetMask, "set (black)"),
-            newBitmapItem(frame.blackClearMask, "clear (black)"),
-            newBitmapItem(frame.blackInvertMask, "invert (black)"),
-            newBitmapItem(frame.greySetMask, "set (grey)"),
-            newBitmapItem(frame.greyClearMask, "clear (grey)"),
-            newBitmapItem(frame.greyInvertMask, "invert (grey)")
+            newBitmapItem(frame.blackSetMask, tr("set (black)")),
+            newBitmapItem(frame.blackClearMask, tr("clear (black)")),
+            newBitmapItem(frame.blackInvertMask, tr("invert (black)")),
+            newBitmapItem(frame.greySetMask, tr("set (grey)")),
+            newBitmapItem(frame.greyClearMask, tr("clear (grey)")),
+            newBitmapItem(frame.greyInvertMask, tr("invert (grey)"))
         });
     } else {
-        QString maskDescSuffix;
-        if (frame.invertMask) {
-            maskDescSuffix = " (inverted)";
-        }
         frameItem->addChildren({
-            newBitmapItem(frame.bitmap, "bitmap"),
-            newBitmapItem(frame.mask, "mask", describeMask(frame))
+            newBitmapItem(frame.bitmap, tr("bitmap")),
+            newBitmapItem(frame.mask, tr("mask"), describeMask(frame))
         });
     }
     return frameItem;
@@ -278,7 +274,7 @@ void DebuggerWindow::debugInfoUpdated()
     if (info.frames.count() == 0) {
         clearBreaks();
         mPauseState = std::nullopt;
-        mStatusLabel->setText("Exited");
+        mStatusLabel->setText(tr("Exited"));
         ui->actionPause->setVisible(false);
         ui->actionContinue->setVisible(true);
         ui->actionStop->setEnabled(false);
@@ -381,7 +377,7 @@ void DebuggerWindow::debugInfoUpdated()
         [this](int addedIdx, const auto& newSprite) {
             QString desc = describeSprite(newSprite);
             auto item = new QTreeWidgetItem({
-                QString("Sprite %1").arg(newSprite.spriteId),
+                tr("Sprite %1").arg(newSprite.spriteId),
                 desc
             });
             item->setData(0, DrawableIdRole, newSprite.windowId);
@@ -440,11 +436,11 @@ void DebuggerWindow::debugInfoUpdated()
     if (!info.exitingError.isEmpty()) {
         status = info.exitingError;
     } else if (info.err.has_value()) {
-        status = QString("Error raised: %1").arg(*info.err);
+        status = tr("Error raised: %1").arg(*info.err);
     } else if (info.paused) {
-        status = "Paused";
+        status = tr("Paused");
     } else {
-        status = "Running";
+        status = tr("Running");
     }
     mStatusLabel->setText(status);
 }
@@ -567,7 +563,7 @@ void DebuggerWindow::setCurrentEditor(const QString& module)
     ui->spritesView->clearSelection();
     auto ed = getCodeView(module);
     ui->centralwidget->setCurrentWidget(ed);
-    setWindowTitle(QString("%1 - OpoLua Debugger").arg(QFileInfo(module).fileName()));
+    setWindowTitle(tr("%1 - OpoLua Debugger").arg(QFileInfo(module).fileName()));
     if (module.startsWith(":")) {
         setWindowFilePath(QString());
     } else {
@@ -596,8 +592,9 @@ void DebuggerWindow::setCurrentDrawable(const opl::Drawable& drawable)
     }
 
     ui->centralwidget->setCurrentWidget(view);
-    setWindowTitle(QString("%1 %2 - OpoLua Debugger")
-        .arg(drawable.isWindow ? "Window" : "Bitmap")
+    //: %1 is "Window" or "Bitmap", %2 is the id number
+    setWindowTitle(tr("%1 %2 - OpoLua Debugger")
+        .arg(drawable.isWindow ? tr("Window") : tr("Bitmap"))
         .arg(drawable.id));
     setWindowFilePath(QString());
     ui->actionExportBitmap->setVisible(true);
@@ -743,7 +740,7 @@ void DebuggerWindow::exportBitmap()
     auto defaultName = QString("%1_%2.png")
         .arg(view->drawable().isWindow ? "window" : "bitmap")
         .arg(view->drawable().id);
-    auto path = QFileDialog::getSaveFileName(this, "Save bitmap as PNG", defaultName, "PNG (*.png)");
+    auto path = QFileDialog::getSaveFileName(this, tr("Save bitmap as PNG"), defaultName, "PNG (*.png)");
     if (path.isEmpty()) return;
 
     QImage img = view->getImage();

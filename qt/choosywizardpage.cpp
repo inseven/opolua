@@ -23,13 +23,13 @@ void ChoosyWizardPage::associateChooseButton(QLineEdit* edit, QPushButton* butto
 
         switch (type) {
         case OplSys:
-            path = QFileDialog::getSaveFileName(this, "Choose where to save the resulting .oplsys", path, "*.oplsys");
+            path = QFileDialog::getSaveFileName(this, tr("Choose where to save the resulting .oplsys"), path, "*.oplsys");
             break;
         case PkgFile:
-            path = QFileDialog::getSaveFileName(this, "Choose where to save the resulting .pkg file", path, "*.pkg");
+            path = QFileDialog::getSaveFileName(this, tr("Choose where to save the resulting .pkg file"), path, "*.pkg");
             break;
         case SisFile:
-            path = QFileDialog::getSaveFileName(this, "Choose where to save the resulting .sis file", path, "*.sis");
+            path = QFileDialog::getSaveFileName(this, tr("Choose where to save the resulting .sis file"), path, "*.sis");
             break;
         }
 

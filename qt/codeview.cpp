@@ -346,7 +346,7 @@ void CodeView::addressEntered(uint32_t address)
 QString CodeView::showFindDialog(const QString& initialText)
 {
     bool ok = false;
-    auto text = QInputDialog::getText(this, "Find", "Search for text:", QLineEdit::Normal, initialText, &ok);
+    auto text = QInputDialog::getText(this, tr("Find"), tr("Search for text:"), QLineEdit::Normal, initialText, &ok);
     if (ok) {
         if (!text.isEmpty()) {
             find(text);

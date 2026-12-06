@@ -30,7 +30,7 @@ SoftwareIndexWizard::SoftwareIndexWizard(QWidget *parent)
     setOption(QWizard::NoDefaultButton, false); // Why does mac set this
     setOption(QWizard::NoBackButtonOnStartPage, true);
     setAttribute(Qt::WA_DeleteOnClose);
-    setWindowTitle("Install app from sofware index");
+    setWindowTitle(tr("Install app from sofware index"));
     resize(800, 550);
 
     mProgressDialog = new QProgressDialog(this, Qt::Sheet);
@@ -79,10 +79,10 @@ void SoftwareIndexWizard::fetchIndex(bool forceRefresh)
     if (lastMod.has_value() && !forceRefresh) {
         // qDebug("Adding IfModifiedSinceHeader %s", qPrintable(lastMod->toString()));
         request.setHeader(QNetworkRequest::IfModifiedSinceHeader, *lastMod);
-        mProgressDialog->setLabelText("Checking index...");
+        mProgressDialog->setLabelText(tr("Checking index..."));
         mDialogState = CheckingIndex;
     } else {
-        mProgressDialog->setLabelText("Updating index...");
+        mProgressDialog->setLabelText(tr("Updating index..."));
         mDialogState = UpdatingIndex;
     }
 

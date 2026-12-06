@@ -24,9 +24,9 @@ ImportWizardSelectPage::ImportWizardSelectPage(QWidget *parent)
     connect(ui->packagePath, &QLineEdit::textChanged, this, &QWizardPage::completeChanged);
     ui->sourcePath->setValidator(new DirectoryValidator(this));
 
-    setTitle("Import an application");
-    setSubTitle("If an app is distributed without an installable SIS file, this wizard attempts to guess the correct "
-        "device filesystem layout, and creates a .oplsys bundle from it that OpoLua can run.");
+    setTitle(tr("Import an application"));
+    setSubTitle(tr("If an app is distributed without an installable SIS file, this wizard attempts to guess the correct "
+        "device filesystem layout, and creates a .oplsys bundle from it that OpoLua can run."));
 
     registerField("sourcePath*", ui->sourcePath);
     registerField("installPath", ui->installPath);

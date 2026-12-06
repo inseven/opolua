@@ -168,8 +168,8 @@ void MainWindow::closeEvent(QCloseEvent *event)
         event->accept();
     } else if (mCloseSent) {
         auto ret = QMessageBox::question(this,
-            "App not responding",
-            "The app has not responded to the close event. Forcibly close the app?");
+            tr("App not responding"),
+            tr("The app has not responded to the close event. Forcibly close the app?"));
         if (ret == QMessageBox::Yes) {
             event->accept();
         } else {
@@ -181,7 +181,7 @@ void MainWindow::closeEvent(QCloseEvent *event)
         event->ignore();
         getRuntime().closeEvent();
         mCloseSent = true;
-        ui->statusbar->showMessage("Closing...");
+        ui->statusbar->showMessage(tr("Closing..."));
     }
 }
 
@@ -193,7 +193,7 @@ void MainWindow::forceClose()
 
 void MainWindow::startedRunning(const OplAppInfo& info)
 {
-    mStatusLabel->setText("Running");
+    mStatusLabel->setText(tr("Running"));
     mErrMsg = QString();
     mErrDetail = QString();
     delete mReportButton;
@@ -216,12 +216,13 @@ void MainWindow::startedRunning(const OplAppInfo& info)
 
 void MainWindow::pauseStateChanged(bool paused)
 {
-    mStatusLabel->setText(paused ? "Paused" : "Running");
+    mStatusLabel->setText(paused ? tr("Paused") : tr("Running"));
 }
 
 void MainWindow::setTitle(const QString& title)
 {
-    setWindowTitle(title + " - OpoLua");
+    //: %1 is the window title as set by the OPL app
+    setWindowTitle(tr("%1 - OpoLua").arg(title));
 }
 
 void MainWindow::sizeWindowToFitInterpreter()
@@ -260,13 +261,13 @@ void MainWindow::onDeviceTypeChanged()
 void MainWindow::runComplete(const QString& errMsg, const QString& errDetail)
 {
     if (errMsg.isEmpty()) {
-        mStatusLabel->setText("Completed");
+        mStatusLabel->setText(tr("Completed"));
         if (mCloseSent) {
             close();
         }
     } else {
         mStatusLabel->setText(errMsg);
-        mReportButton = new QPushButton("Report...", this);
+        mReportButton = new QPushButton(tr("Report..."), this);
         mReportButton->setAttribute(Qt::WA_MacSmallSize);
         // Make sure the button doesn't cause the statusbar to increase in height
         ui->statusbar->setMaximumHeight(ui->statusbar->height());
@@ -618,7 +619,7 @@ void MainWindow::updateRecents(const QStringList& recentFiles)
 {
     qDeleteAll(ui->menuOpenRecent->actions());
     if (recentFiles.isEmpty()) {
-        ui->menuOpenRecent->addAction("No recent files")->setEnabled(false);
+        ui->menuOpenRecent->addAction(tr("No recent files"))->setEnabled(false);
         return;
     }
 
@@ -656,23 +657,44 @@ void MainWindow::dropEvent(QDropEvent *event)
     doInstallSis(path);
 }
 
-constexpr char const* kSpeedNames[] = {
-    "Slowest (1)",
-    "Slower (2)",
-    "Slow (3)",
-    "Tardy (4)",
-    "Default (5)",
-    "Snappy (6)",
-    "Fast (7)",
-    "Faster (8)",
-    "Fastest (9)",
-};
-
 void MainWindow::onSpeedChanged()
 {
     auto speed = getRuntime().getSpeed();
-    ui->actionSpeed->setText(QString("Speed: %1").arg(kSpeedNames[(int)speed - 1]));
-    mSpeedLabel->setText(QString("Speed: %1").arg((int)speed));
+    QString speedStr;
+    switch (speed) {
+    case 1:
+        speedStr = tr("Slowest");
+        break;
+    case 2:
+        speedStr = tr("Slower");
+        break;
+    case 3:
+        speedStr = tr("Slow");
+        break;
+    case 4:
+        speedStr = tr("Tardy");
+        break;
+    case 5:
+        speedStr = tr("Default");
+        break;
+    case 6:
+        speedStr = tr("Snappy");
+        break;
+    case 7:
+        speedStr = tr("Fast");
+        break;
+    case 8:
+        speedStr = tr("Faster");
+        break;
+    case 9:
+        speedStr = tr("Fastest");
+        break;
+    default:
+        break;
+    }
+
+    ui->actionSpeed->setText(tr("Speed: %1 (%2)").arg(speedStr).arg(speed));
+    mSpeedLabel->setText(tr("Speed: %1").arg((int)speed));
 }
 
 QString MainWindow::getSourceUrlForPath(const QString& path)
