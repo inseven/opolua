@@ -2109,6 +2109,10 @@ function PlaySoundPcm16(var, data, channel, customCompletionFn)
 
     runtime:setResource(rscName, var)
     local function completion(code)
+        if code == KErrIOCancelled then
+            -- Apparently, StopSound() completes with KErrNone
+            code = KErrNone
+        end
         var(code)
         runtime:setResource(rscName, nil)
         if customCompletionFn then
@@ -2148,7 +2152,7 @@ function PlaySoundNotes(stat, array, channel, customCompletionFn)
         end
     end
     local dataStr = table.concat(data)
-    PlaySoundPcm16(stat, dataStr, channel)
+    PlaySoundPcm16(stat, dataStr, channel, customCompletionFn)
 end
 
 function StopSound()
@@ -2156,8 +2160,6 @@ function StopSound()
     local didStop = false
     if var then
         runtime:cancelRequest(var)
-        runtime:waitForRequest(var)
-        assert(runtime:getResource("sound1") == nil, "cancelRequest did not release sound resource!")
         didStop = true
     end
     return didStop

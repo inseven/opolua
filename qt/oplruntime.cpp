@@ -1946,7 +1946,7 @@ int OplRuntime::waitForAnyRequest(lua_State* L)
         mWaiting = false;
         if (completeAnyRequest_locked(L)) {
             lua_pushboolean(L, true);
-            // qDebug("-waitForAnyRequest");
+            // qDebug("-waitForAnyRequest completed");
             return 1;
         } else {
             // still locked
