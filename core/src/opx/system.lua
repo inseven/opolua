@@ -399,6 +399,7 @@ function PlaySoundA(stack, runtime) -- 39
 end
 
 function StopSound(stack, runtime) -- 40
+    -- print("StopSound:")
     local didStop = runtime:StopSound()
     stack:push(didStop and 1 or 0)
 end
