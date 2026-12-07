@@ -24,14 +24,6 @@
   </property>
   <widget class="QStackedWidget" name="centralwidget"/>
   <widget class="QMenuBar" name="menubar">
-   <property name="geometry">
-    <rect>
-     <x>0</x>
-     <y>0</y>
-     <width>1077</width>
-     <height>24</height>
-    </rect>
-   </property>
    <widget class="QMenu" name="menuFile">
     <property name="title">
      <string>File</string>
@@ -39,6 +31,7 @@
     <addaction name="actionDebugLog"/>
     <addaction name="actionExportBitmap"/>
     <addaction name="actionGotoSymbol"/>
+    <addaction name="actionResetRenames"/>
     <addaction name="separator"/>
     <addaction name="actionClose"/>
    </widget>
@@ -423,6 +416,9 @@
    <property name="text">
     <string>Open Debug Log</string>
    </property>
+   <property name="font">
+    <font/>
+   </property>
    <property name="shortcut">
     <string>Ctrl+Alt+D</string>
    </property>
@@ -521,6 +517,14 @@
    </property>
    <property name="shortcut">
     <string>Ctrl+Shift+F9</string>
+   </property>
+  </action>
+  <action name="actionResetRenames">
+   <property name="text">
+    <string>Reset All Variable Renames</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+Shift+R</string>
    </property>
   </action>
  </widget>

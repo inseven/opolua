@@ -86,6 +86,7 @@ DebuggerWindow::DebuggerWindow(OplRuntime* runtime, const QVariant& config, QWid
     connect(ui->actionFindNext, &QAction::triggered, this, &DebuggerWindow::findNext);
     connect(ui->actionFindPrevious, &QAction::triggered, this, &DebuggerWindow::findPrevious);
     connect(ui->actionUseSelectionForFind, &QAction::triggered, this, &DebuggerWindow::useSelectionForFind);
+    connect(ui->actionResetRenames, &QAction::triggered, this, &DebuggerWindow::resetAllRenames);
 
     // Dock widgets
 
@@ -968,4 +969,11 @@ void DebuggerWindow::flushGraphicsOps()
     }
     mPauseState = std::nullopt; // Reset this so debugInfoUpdated doesn't ignore the update
     mRuntime->flushGraphicsOps();
+}
+
+void DebuggerWindow::resetAllRenames()
+{
+    mNameOverrides.clear();
+    emit debuggerConfigChanged();
+    // Too hard to undo them from the actual runtime, a restart (of the app) is needed for that
 }
