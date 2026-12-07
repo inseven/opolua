@@ -1396,6 +1396,8 @@ function Runtime:callProc(procName, ...)
 end
 
 function Runtime:stop()
+    -- OPL uses User::Leave(0) for this (and for returning from the main fn) but
+    -- I can't bring myself to error with a zero code so we have a custom flag that pcallProc() understands
     self:debugEvent("stop")
     self.stopped = true
 end

@@ -1750,11 +1750,8 @@ function Rename(stack, runtime) -- 0xBA
 end
 
 function Stop(stack, runtime) -- 0xBB
-    -- OPL uses User::Leave(0) for this (and for returning from the main fn) but
-    -- I can't bring myself to error with a zero code so KStopErr is a made-up
-    -- value that's something more obvious
     printf("Stop called.\n")
-    error(KStopErr)
+    runtime:stop()
 end
 
 function Trap(stack, runtime) -- 0xBC
@@ -2897,6 +2894,11 @@ function gInfo32(stack, runtime) -- 0x128
         context.bgcolor.r, -- 34 bg r
         context.bgcolor.g, -- 35 bg g
         context.bgcolor.b, -- 36 bg b
+    }
+    --[[
+    Some apps (Bunny, looking at you) specify an array of less than the mandated 48, but more than 36, and were
+    apparently Getting Away With It, so we will only write the amount required and leave the rest uninitialised.
+
         0, -- 37
         0, -- 38
         0, -- 39
@@ -2909,7 +2911,8 @@ function gInfo32(stack, runtime) -- 0x128
         0, -- 46
         0, -- 47
         0, -- 48
-    }
+    ]]
+
     addr:writeArray(data, DataTypes.ELong)
 end
 
