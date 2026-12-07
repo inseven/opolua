@@ -286,6 +286,7 @@
         <file alias="sprite.oplsys/m/OPD/cross.pic">../examples/Tests/sprite.oplsys/m/OPD/cross.pic</file>
         <file alias="sprite.oplsys/m/OPD/box.pic">../examples/Tests/sprite.oplsys/m/OPD/box.pic</file>
         <file alias="statuswin.opo">../examples/Tests/statuswin.opo</file>
+        <file alias="stop.opo">../examples/Tests/stop.opo</file>
         <file alias="style.opo">../examples/Tests/style.opo</file>
     </qresource>
 </RCC>
