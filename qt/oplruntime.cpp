@@ -2218,6 +2218,9 @@ int OplRuntime::debugEvent(lua_State* L)
         shouldBreak = true;
         isErr = true;
     }
+    if (ev == "stop") {
+        shouldBreak = true;
+    }
 
     if ((mStepMode == SteppingOut || mStepMode == SteppingOver) && mCurrentLevel && mCurrentLevel < mSteppingLevel) {
         shouldBreak = true;

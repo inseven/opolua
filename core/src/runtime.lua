@@ -375,6 +375,12 @@ function Runtime:pushNewFrame(stack, proc, numParams)
     end
 end
 
+function Runtime:popStackTo(stack, frame)
+    repeat
+        local prevFrame = self:popFrame(stack)
+    until prevFrame == frame
+end
+
 function Runtime:popFrame(stack)
     -- print("Popping frame:", self.frame.proc.name)
     local frame = self.frame
@@ -1167,7 +1173,7 @@ end
 
 local function run(self, stack)
     local opsync = self.ioh.opsync
-    while self.ip do
+    while self.ip and not self.stopped do
         self.frame.lastIp = self.ip
         opsync(self.frame.proc.module.path, self.frame.lastIp)
         local opCode, op = self:nextOp()
@@ -1310,6 +1316,7 @@ function Runtime:pcallProc(procName, ...)
     assert(args.n == #proc.params, "Wrong number of arguments in call to "..procName)
 
     self.errorValue = KErrNone
+    self.stopped = false
     local stack = newStack()
     for i = 1, args.n do
         stack:push(args[i])
@@ -1317,7 +1324,7 @@ function Runtime:pcallProc(procName, ...)
     end
 
     self:pushNewFrame(stack, proc, args.n) -- sets self.frame and self.ip
-    while self.ip do
+    while self.ip and not self.stopped do
         local ok, err = xpcall(run, traceback, self, stack)
         if not ok then
             addStacktraceToError(self, err, callingFrame)
@@ -1365,13 +1372,17 @@ function Runtime:pcallProc(procName, ...)
                 end
             else
                 self:debugEvent("error", err.msg)
-                repeat
-                    local prevFrame = self:popFrame(stack)
-                until prevFrame == callingFrame
+                self:popStackTo(stack, callingFrame)
                 return err
             end
         end
     end
+
+    if self.stopped then
+        -- Have to unwind stack
+        self:popStackTo(stack, callingFrame)
+    end
+
     assert(self.frame == callingFrame, "Frame was not restored on pcallProc exit!")
     -- memory.printStats()
     return nil -- no error
@@ -1382,6 +1393,11 @@ function Runtime:callProc(procName, ...)
     if err then
         error(err)
     end
+end
+
+function Runtime:stop()
+    self:debugEvent("stop")
+    self.stopped = true
 end
 
 function Runtime:loadModule(path)

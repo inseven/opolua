@@ -1,0 +1,13 @@
+INCLUDE "toolbar.oph"
+
+PROC main:
+    LOADM "Z:\System\OPL\TOOLBAR.OPO"
+    TBarLink:("go")
+    PRINT "end of main" REM shouldn't see this
+ENDP
+
+PROC go:
+    PRINT "Stopping..."
+    STOP
+    PRINT "Shouldn't see post-stop!"
+ENDP
