@@ -312,6 +312,7 @@ KUidOplFile = 0x1000008A -- DB file UID2
 KUidTextEdApp = 0x10000085 -- OPL file UID3
 KUidRecordApp = 0x1000007E -- WAV file UID3
 KEikUidWordApp = 0x1000007F
+KFontStoreFileUid = 0x10000039 -- GDR file UID2
 
 KIoOpenModeMask = 0xF
 
@@ -653,6 +654,11 @@ function readSpecialEncoding(data, pos)
         local b2, pos = string.unpack("B", data, pos)
         return ((b >> 3) + (b2 << 8)) >> 3, pos
     end
+end
+
+function readSpecialString(data, pos)
+    local sz, nextPos = readSpecialEncoding(data, pos)
+    return string.sub(data, nextPos, nextPos + sz - 1), nextPos + sz
 end
 
 function unimplemented(opName)
