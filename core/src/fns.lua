@@ -671,32 +671,50 @@ gLoadBit_dump = numParams_dump
 
 function gLoadFont(stack, runtime) -- 0x29
     local path = stack:pop()
-    if runtime:isSibo() then
-        local currentId = runtime:getGraphicsContext().id
-        local data, err = runtime:iohandler().fsop("read", runtime:abs(path))
-        assert(data, err)
 
-        local font, bmp = require("font").parseFont(data)
-        font.height = font.charh -- parseFont returns the JSON names
-        font.descent = font.height - font.ascent
-        local fonts = runtime:getResource("fonts")
-        if not fonts then
-            fonts = { loaded = {} }
-            self:setResource("fonts", fonts)
-        end
+    local currentId = runtime:getGraphicsContext().id
+    local data, err = runtime:iohandler().fsop("read", runtime:abs(path))
+    assert(data, err)
 
-        table.insert(fonts.loaded, font)
-        font.uid = #fonts.loaded + 1000
-        font.id = runtime:gCREATEBIT(bmp.width, bmp.height, KColorgCreate2GrayMode)
-        fonts[font.uid] = font
-        runtime:drawCmd("bitblt", { bitmap = bmp:toNative(), mode = KtModeReplace })
-        -- gCREATEBIT sets currrent context, which we don't want
-        runtime:gUSE(currentId)
-        stack:push(font.uid)
-    else
-        printf("TODO: gLoadFont %s\n", path)
-        unimplemented("fns.gLoadFont")
+    local fileFonts = require("font").parseFont(data)
+
+    local rscFonts = runtime:getResource("fonts")
+    if not rscFonts then
+        rscFonts = { loaded = {} }
+        self:setResource("fonts", rscFonts)
     end
+
+    local loadedFonts = {}
+    table.insert(rscFonts.loaded, loadedFonts)
+    local loadedFileId = #rscFonts.loaded + 1000
+    for _, fontObj in ipairs(fileFonts) do
+        local metrics = fontObj.metrics
+        local font = {
+            name = metrics.name,
+            uid = metrics.uid,
+            height = metrics.charh,
+            width = metrics.width,
+            maxwidth = metrics.maxwidth,
+            widths = metrics.widths,
+            lpad = metrics.lpad,
+            rpad = metrics.rpad,
+            ascent = metrics.ascent,
+            descent = metrics.charh - metrics.ascent,
+            object = fontObj,
+            loadedFileId = loadedFileId,
+        }
+        table.insert(loadedFonts, font)
+
+        if runtime:isSibo() then
+            -- SIBO font files only support one font, and the 'id' for use with gFONT is the loader id rather than the
+            -- uid. Note font.id (being the drawable id of the font's bitmap) is not set in either case until the first
+            -- gFONT with this font's uid.
+            font.uid = loadedFileId
+        end
+        rscFonts[font.uid] = font
+    end
+
+    stack:push(loadedFileId)
 end
 
 function gRank(stack, runtime) -- 0x2A

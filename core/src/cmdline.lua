@@ -309,3 +309,12 @@ end
 function path_tonative(path)
     return path:gsub("[/\\]", osPathSeparator)
 end
+
+function path_splitext(path)
+    local ext = path:match("%.[^%./\\]+$")
+    if ext then
+        return path:sub(1, #path - #ext), ext
+    else
+        return path, ""
+    end
+end

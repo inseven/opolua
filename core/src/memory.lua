@@ -210,10 +210,16 @@ end
 
 -- Optimised version of Chunk:write(offset, string.rep("\0", length))
 function Chunk:clear(offset, length)
+    self:fill(offset, length, 0)
+end
+
+function Chunk:fill(offset, length, b)
     assert(offset % chunkstride == 0, "Cannot zero from a non-aligned address!")
     assert(length % chunkstride == 0, "Cannot zero a non-aligned length!")
+    assert(b >= 0 and b <= 0xFF, "Cannot fill with a non-byte value!")
+    local fillword = b | (b << 8) | (b << 16) | (b << 24)
     for i = offset >> strideshift, (offset + length - 1) >> strideshift do
-        self[i] = 0
+        self[i] = fillword
     end
 end
 
@@ -272,7 +278,6 @@ function Chunk:setSize(len)
     setShadowWord(self, 0, 1) -- 0 always points to the first free cell
     setShadowWord(self, 1, len) -- Cell size of the first (and only) free cell)
     setShadowWord(self, 2, 0) -- Next free cell index (ie, no more)
-
 end
 
 function Chunk:alloc(len)
@@ -337,6 +342,14 @@ function Chunk:allocz(len)
     -- printf("freeCellList after allocz: %s\n", self:freeCellListStr())
     -- printf(" -> 0x%X alloclen=%d\n", result, result or 0 and self:getAllocLen(result) or 0)
     return result
+end
+
+function Chunk:allocAddr(len, clear)
+    local offset = assert(self:alloc(len))
+    if clear then
+        self:clear(offset, self:getAllocLen(offset))
+    end
+    return Addr { chunk = self, offset = offset }
 end
 
 function Chunk:freeCellList()
@@ -840,6 +853,10 @@ end
 
 function Addr:dump(len)
     self.chunk:dump(self.offset, len)
+end
+
+function Addr:fill(sz, b)
+    self.chunk:fill(self.offset, sz, b)
 end
 
 function printStats()

@@ -236,7 +236,11 @@ function gTWIDTH(text, fontId, style)
     end
     local width = 0
     for i = 1, #text do
-        local chw = font.widths[1 + string_byte(text, i)]
+        local chpos = 1 + string_byte(text, i)
+        if font.lpad then
+            width = width + font.lpad[chpos]
+        end
+        local chw = font.widths[chpos]
         if mono and chw > 0 then
             -- How are zero-width chars handled? Don't know!
             chw = font.widths[1 + string.byte("O")]
@@ -244,6 +248,9 @@ function gTWIDTH(text, fontId, style)
         width = width + chw
         if bold and chw > 0 then
             width = width + 1
+        end
+        if font.rpad then
+            width = width + font.rpad[chpos]
         end
     end
     return width, height, ascent, descent
@@ -1432,6 +1439,9 @@ function drawText(str, x, y, mode, xflags)
         local ch = string_byte(str, i)
         local bmpx = (ch % 32) * maxwidth
         local bmpy = (ch // 32) * h
+        if font.lpad then
+            x = x + font.lpad[1 + ch]
+        end
         local chw = mono and font.widths[1 + string.byte("O")] or font.widths[1 + ch]
         if chw > 0 then
             addChar(bmpx, bmpy, chw, h, x, y)
@@ -1440,6 +1450,9 @@ function drawText(str, x, y, mode, xflags)
                 x = x + 1
             end
             x = x + chw
+        end
+        if font.rpad then
+            x = x + font.rpad[1 + ch]
         end
     end
     runtime:drawCmd("mcopy", op)

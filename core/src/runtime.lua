@@ -694,8 +694,22 @@ function Runtime:getFont(fontId)
         fonts = { loaded = {} }
         self:setResource("fonts", fonts)
     end
-    if fonts[uid] then
-        return fonts[uid]
+    local font = fonts[uid]
+    if font then
+        -- Check if its bitmap has been rendered (fonts from gLOADFONT are not rendered until used the first time)
+        if font.id == nil then
+            assert(font.object, "No drawable or Font object for font!")
+            local bmp = font.object:getBitmap()
+            local currentId = self:getGraphicsContext().id
+            font.id = self:gCREATEBIT(bmp.width, bmp.height, KColorgCreate2GrayMode)
+            fonts[font.uid] = font
+            self:drawCmd("bitblt", { bitmap = bmp:toNative(), mode = KtModeReplace })
+            -- gCREATEBIT sets currrent context, which we don't want
+            self:gUSE(currentId)
+            -- Don't need this any more
+            font.object = nil
+        end
+        return font
     end
 
     local ctx = self:newGraphicsContext(1, 1, false, KColorgCreate2GrayMode)
