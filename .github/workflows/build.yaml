@@ -63,7 +63,7 @@ jobs:
         echo "build_number=$BUILD_NUMBER" >> $GITHUB_OUTPUT
 
   package-build:
-    runs-on: inseven-macos-26
+    runs-on: xcode-27
 
     needs:
     - generate-version-number
@@ -100,7 +100,7 @@ jobs:
       run: scripts/build-package.sh
 
   ios-build:
-    runs-on: inseven-macos-26
+    runs-on: xcode-27
 
     needs:
     - generate-version-number
@@ -393,7 +393,7 @@ jobs:
         retention-days: 1
 
   publish-release:
-    runs-on: inseven-macos-26
+    runs-on: xcode-27
 
     needs:
     - generate-version-number

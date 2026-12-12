@@ -32,4 +32,4 @@ xcodebuild -scheme OpoLuaCore -showdestinations
 
 # Build.
 xcodebuild -scheme OpoLuaCore -destination "platform=macOS" clean build
-xcodebuild -scheme OpoLuaCore -destination "$DEFAULT_IPHONE_DESTINATION" clean build
+xcodebuild -scheme OpoLuaCore -destination "platform=iOS Simulator,name=iPhone 18 Pro" clean build
